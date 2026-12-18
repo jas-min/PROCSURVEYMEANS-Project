@@ -1,0 +1,190 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          title 'Simulating Samples from a Normal Density';
+4          data x;
+5          run;
+
+NOTE: The data set WORK.X has 1 observations and 0 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+6
+7          ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+8          proc mcmc data=x outpost=simout seed=23 nmc=10000 diagnostics=none;
+9             ods exclude nobs;
+10            parm alpha 0;
+11            prior alpha ~ normal(24, sd=3);
+12            model general(0);
+13         run;
+NOTE: The data set WORK.SIMOUT has 10000 observations and 5 variables.
+NOTE: PROCEDURE MCMC used (Total process time):
+      real time           0.26 seconds
+      cpu time            0.25 seconds
+      
+
+14
+15
+16          proc kde data=simout;
+17               ods exclude inputs controls;
+18               univar alpha /out=sample;
+19         run;
+NOTE: PROCEDURE KDE used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+20            data den;
+21               set sample;
+22               alpha = value;
+23               true  = pdf('normal', alpha, 23, 3);
+24               keep alpha density true;
+25         run;
+
+NOTE: There were 100 observations read from the data set WORK.SAMPLE.
+NOTE: The data set WORK.DEN has 100 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+26
+27         proc sgplot data=den;
+28                  yaxis label="Density";
+29                  series y=density x=alpha / legendlabel = "MCMC Kernel";
+30                  series y=true x=alpha / legendlabel = "True Density";
+31                  discretelegend;
+32         run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.08 seconds
+      cpu time            0.08 seconds
+      
+
+33
+34         ods graphics off;
+NOTE: ODS Graphics is OFF.
+35
+36         /*  page 5855*/
+37         title 'Regenerating Diagnostics Plots';
+38         data Class;
+39            input Name $ Height Weight;
+40            datalines;
+60         		;
+61         run;
+
+NOTE: The data set WORK.CLASS has 19 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+62
+63         ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+64         proc mcmc data=class nmc=50000 thin=5 outpost=classout seed=246810;
+65         	parms beta0 0 beta1 0;
+66             parms sigma2 1;
+67             prior beta0 beta1 ~ normal(0, var = 1e6);
+68             prior sigma2 ~ igamma(3/10, scale = 10/3);
+69             mu = beta0 + beta1*height;
+70             model weight ~ normal(mu, var = sigma2);
+71         run;
+NOTE: The data set WORK.CLASSOUT has 10000 observations and 7 variables.
+NOTE: PROCEDURE MCMC used (Total process time):
+      real time           0.81 seconds
+      cpu time            0.81 seconds
+      
+
+72         ods graphics off;
+NOTE: ODS Graphics is OFF.
+73
+74
+75         ods graphics on;
+NOTE: ODS Graphics is ON (format=SVG).
+76            %tadplot(data=classout, var=beta0 logpost);
+NOTE: The file WORK.__TPACF (memtype=DATA) was not found, but appears on a DELETE statement.
+NOTE: The file WORK.__TPACFL (memtype=DATA) was not found, but appears on a DELETE statement.
+NOTE: The file WORK.__TPPLOT (memtype=DATA) was not found, but appears on a DELETE statement.
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: The data set WORK.__TPACF has 2 observations and 51 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 2 observations read from the data set WORK.__TPACF.
+NOTE: The data set WORK.__TPACFL has 102 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+
+NOTE: There were 2 observations read from the data set WORK.__TPACF.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: STATGRAPH '__tadplot' has been saved to: WORK.TEMPLAT
+NOTE: PROCEDURE TEMPLATE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+
+NOTE: There were 100 observations read from the data set WORK.CLASSOUT.
+NOTE: There were 51 observations read from the data set WORK.__TPACFL.
+      WHERE UPCASE(Parameter)='BETA0';
+NOTE: The data set WORK.__TPPLOT has 100 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+NOTE: PROCEDURE SGRENDER used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.13 seconds
+      
+
+
+NOTE: There were 100 observations read from the data set WORK.CLASSOUT.
+NOTE: There were 51 observations read from the data set WORK.__TPACFL.
+      WHERE UPCASE(Parameter)='LOGPOST';
+NOTE: The data set WORK.__TPPLOT has 100 observations and 5 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+NOTE: PROCEDURE SGRENDER used (Total process time):
+      real time           0.13 seconds
+      cpu time            0.13 seconds
+      
+
+NOTE: Deleting WORK.__TPACF (memtype=DATA).
+NOTE: Deleting WORK.__TPACFL (memtype=DATA).
+NOTE: Deleting WORK.__TPPLOT (memtype=DATA).
+NOTE: PROCEDURE DATASETS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+77         ods graphics off;
+NOTE: ODS Graphics is OFF.

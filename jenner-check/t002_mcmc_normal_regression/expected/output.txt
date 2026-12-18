@@ -1,0 +1,53 @@
+                                        Simulating Samples from a Normal Density                                       1
+                                                                                   20:12 Friday, December 18, 2026
+
+
+                                                   The MCMC Procedure
+
+                          Parameters
+
+  Block  Parameter       Sampling Method   Initial  Prior Distribution
+                                             Value
+  -----  ---------       ---------------  --------  ------------------
+      1  alpha           Direct                  0  normal(24, sd=3)
+
+                      Posterior Summaries and Intervals
+
+                                                             95% HPD Interval
+  Parameter                  N         Mean      Std Dev     HPD 2.5%    HPD 97.5%
+  ---------                ---     --------     --------     --------    ---------
+  alpha                  10000    24.007380     3.018851    17.937232    29.752762
+
+                                             Regenerating Diagnostics Plots        20:12 Friday, December 18, 2026     2
+
+
+                                                   The MCMC Procedure
+
+  Number of Observations Read             19
+  Number of Observations Used             19
+
+                          Parameters
+
+  Block  Parameter       Sampling Method   Initial  Prior Distribution
+                                             Value
+  -----  ---------       ---------------  --------  ------------------
+      1  beta0           N-Metropolis            0  normal(0, var=1000000)
+         beta1                                   0  normal(0, var=1000000)
+      2  sigma2          Conjugate          1.0000  igamma((3.0 / 10.0), scale=(10.0 / 3.0))
+
+                      Posterior Summaries and Intervals
+
+                                                             95% HPD Interval
+  Parameter                  N         Mean      Std Dev     HPD 2.5%    HPD 97.5%
+  ---------                ---     --------     --------     --------    ---------
+  beta0                  10000  -133.594067    56.570875  -240.966933   -17.878634
+  beta1                  10000     3.713994     0.898035     1.889050     5.442289
+  sigma2                 10000   288.021775   108.730799   125.799541   503.834824
+
+                      Effective Sample Sizes
+
+  Parameter              ESS Autocorrelation Time Efficiency
+  beta0               5880.4               1.7006     0.5880
+  beta1               5875.3               1.7020     0.5875
+  sigma2              9131.3               1.0951     0.9131
+
