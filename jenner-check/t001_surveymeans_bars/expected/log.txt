@@ -1,0 +1,237 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* PROC SURVEY MEANS PROJECT  */
+4
+5          data bar;
+6          	input date $7. num_drinks;
+7
+8          /* let's say:
+9           on August 10, there were 300 groups
+10          on August 11, there were 275 groups
+11          on August 12, there were 310 groups
+12          if there were 10 bars observed, sampling weight is here:
+13          Aug 10: 10/300
+14          Aug 11: 10/275
+15          Aug 12: 10/310
+16
+17          Now let's modify our data*/
+18
+19         	if date = "10AUG20 " then weight = 300/10;
+20         	if date = "11AUG20 " then weight = 275/10;
+21         	if date = "12AUG20 " then weight = 310/10;
+22
+23         /* making the strata dataset */
+24
+25         	datalines;
+56         ;
+57
+
+NOTE: The data set WORK.BAR has 30 observations and 3 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+58         data groups;
+59         	length date $7.;
+60         	date = "10AUG20 ";
+61         		_total_= 300;
+62         		output;
+63         	date = "11AUG20 ";
+64         		_total_ = 275;
+65         		output;
+66         	date = "12AUG20 ";
+67         		_total_ = 310;
+68         		output;
+69
+70         run;
+
+NOTE: The data set WORK.GROUPS has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+71         proc print data=bar;
+72         title "Number of Drinks Sold at Bars: SIMULATED RAW SURVEY DATA";
+73         run;
+
+NOTE: There were 30 observations read from the data set WORK.BAR.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+74         proc print data = groups;
+75         title "Bar Strata";
+76         run;
+
+NOTE: There were 3 observations read from the data set WORK.GROUPS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+77
+78         proc surveymeans data=bar N=groups mean sum t clm stderr;
+79         	strata date / list;
+80         	var num_drinks;
+81         	weight weight;
+82         	ods output stratainfo=strata
+83         			   statistics=bar_results;
+84         title "PROC SURVEYMEANS";
+85         run;
+NOTE: The data set WORK.BAR_RESULTS has 1 observations and 9 variables.
+NOTE: The data set WORK.STRATA has 3 observations and 7 variables.
+NOTE: PROCEDURE SURVEYMEANS used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.14 seconds
+      
+
+86
+87         proc means data=bar mean sum t clm stderr;
+88         	var num_drinks;
+89         	weight weight;
+90         title "PROC MEANS WEIGHTED";
+91         run;
+NOTE: There were 30 observations read from the data set WORK.BAR.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+92
+93         proc means data=bar mean sum t clm stderr;
+94         	var num_drinks;
+95         title "PROC MEANS NO WEIGHT";
+96         run;
+NOTE: There were 30 observations read from the data set WORK.BAR.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+97
+98
+99         /* NOW A MORE COMPLICAED SURVEY DESIGN */
+100        /* Lets say we have 3 stratum:
+101         	calpoly students = C
+102         	not calpoly students below 35 = N
+103         	over 35 = O
+104           Because of simulated data I'm counting groups as one. */
+105
+106        data bar_goers;
+107         	input stratum $1. bar :$15. groups alone pairs all;
+108
+109         	datalines;
+137        ;
+138
+
+NOTE: The data set WORK.BAR_GOERS has 27 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+139        data survey_misc;
+140        	length stratum $1.;
+141        	input stratum $ _total_;
+142        	datalines;
+146        ;
+147        run;
+
+NOTE: The data set WORK.SURVEY_MISC has 3 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+148        proc print data = bar_goers;
+149        run;
+
+NOTE: There were 27 observations read from the data set WORK.BAR_GOERS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+150        proc print data = survey_misc;
+151        run;
+
+NOTE: There were 3 observations read from the data set WORK.SURVEY_MISC.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+152        /* you then should sort your data by stratum but I already did that.  */
+153
+154        proc means data = bar_goers;
+155        	by stratum;
+156        	var all;
+157        	output out=mean_data n=n;
+158        run;
+NOTE: There were 27 observations read from the data set WORK.BAR_GOERS.
+NOTE: The data set WORK.MEAN_DATA has 3 observations and 4 variables.
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+159
+160        data bar_goers;
+161        	merge bar_goers survey_misc mean_data;
+162        	by stratum;
+163        	weight = _total_/n;
+164        run;
+
+NOTE: There were 27 observations read from the data set WORK.BAR_GOERS.
+NOTE: There were 3 observations read from the data set WORK.SURVEY_MISC.
+NOTE: There were 3 observations read from the data set WORK.MEAN_DATA.
+NOTE: The data set WORK.BAR_GOERS has 27 observations and 11 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+165
+166        proc print data = bar_goers;
+167        title "Bar Scene: Simulated Raw Data";
+168        run;
+
+NOTE: There were 27 observations read from the data set WORK.BAR_GOERS.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+169
+170        proc surveymeans data = bar_goers total=survey_misc sum clsum mean clm t;
+171        	strata stratum / list;
+172        	var all;
+173        	weight weight;
+174        	domain bar / CLDIFF;
+175        run;
+NOTE: PROCEDURE SURVEYMEANS used (Total process time):
+      real time           0.16 seconds
+      cpu time            0.16 seconds
+      
+
+176
+177
+178        proc surveymeans data = bar_goers total=survey_misc sum clsum mean clm t;
+179        	strata stratum / list;
+180        	var all;
+181        	weight weight;
+182        	domain stratum / CLDIFF;
+183        	ods output stratainfo=strata
+184        		       statistics=bar_goers_results;
+185        run;
+NOTE: The data set WORK.BAR_GOERS_RESULTS has 1 observations and 11 variables.
+NOTE: The data set WORK.STRATA has 3 observations and 7 variables.
+NOTE: PROCEDURE SURVEYMEANS used (Total process time):
+      real time           0.15 seconds
+      cpu time            0.15 seconds
+      
+

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_surveymeans_bars",
+  "source_file": "sourcecode.sas",
+  "source_blob_sha": "e71ebae5ae7d01251faa93f7c338b46cddbb1ab2",
+  "source_commit": "6cc0a6d2da7ed394e0a0010777ebca20f970de68",
+  "notes": "Stratified and weighted bar-drink survey: PROC SURVEYMEANS vs weighted/unweighted PROC MEANS, then a 3-stratum bar_goers design with DOMAIN. Unmodified; data is inline."
+}

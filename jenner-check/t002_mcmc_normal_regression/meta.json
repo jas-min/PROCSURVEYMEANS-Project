@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_mcmc_normal_regression",
+  "source_file": "ProjectExploration.sas",
+  "source_blob_sha": "60c17df4dd3c804af42d7effee62f1a97913b2bf",
+  "source_commit": "6cc0a6d2da7ed394e0a0010777ebca20f970de68",
+  "notes": "PROC MCMC normal sampling + KDE/SGPLOT, class-data regression and %tadplot. Unmodified; data inline."
+}

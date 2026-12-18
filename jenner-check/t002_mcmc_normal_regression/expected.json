@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-18T20:12:54.411708Z",
+  "_captured_run_id": "r_6c9a26b4a725472aa39654c46963acfd",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.SIMOUT has 10000 observations",
+    "The data set WORK.CLASS has 19 observations",
+    "The data set WORK.CLASSOUT has 10000 observations"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

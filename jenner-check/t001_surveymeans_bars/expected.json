@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-18T20:12:48.274652Z",
+  "_captured_run_id": "r_1f9be76c53b043418af5ebdcf00254e8",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.BAR_GOERS_RESULTS has 1 observations",
+    "The data set WORK.STRATA has 3 observations",
+    "The data set WORK.MEAN_DATA has 3 observations"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
